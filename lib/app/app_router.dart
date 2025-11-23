@@ -1,21 +1,28 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../views/home_page.dart';
 import '../views/about_page.dart';
-import '../views/contacts_page.dart';
-import '../views/github_page.dart';
+import '../views/add_resume_page.dart';
+import '../models/user_model.dart';
 
 class AppRouter {
   static final router = GoRouter(
     initialLocation: '/',
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const HomePage()),
-      GoRoute(path: '/about', builder: (context, state) => const AboutPage()),
       GoRoute(
-          path: '/contacts', builder: (context, state) => const ContactsPage()),
+        path: '/',
+        builder: (context, state) => const HomePage(),
+      ),
       GoRoute(
-          path: '/github',
-          builder: (context, state) => const GithubPage()), // 👈
+        path: '/about',
+        builder: (context, state) => const AboutPage(),
+      ),
+      GoRoute(
+        path: '/add',
+        builder: (context, state) {
+          final user = state.extra as UserModel?;
+          return AddResumePage(baseUser: user);
+        },
+      ),
     ],
   );
 }

@@ -1,48 +1,55 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:go_router/go_router.dart';
 import '../viewmodels/user_list_viewmodel.dart';
 import '../viewmodels/resume_viewmodel.dart';
+import '../viewmodels/theme_viewmodel.dart';
+import 'package:go_router/go_router.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final userListViewModel = context.watch<UserListViewModel>();
-    final users = userListViewModel.users;
+    final users = context.watch<UserListViewModel>().users;
+    final themeViewModel = context.watch<ThemeViewModel>();
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Варіанти резюме'),
-        backgroundColor: Colors.deepOrange,
+        actions: [
+          IconButton(
+            icon: Icon(
+                themeViewModel.isDarkMode ? Icons.dark_mode : Icons.light_mode),
+            onPressed: () => themeViewModel.toggleTheme(),
+          ),
+        ],
       ),
-      body: ListView.builder(
-        itemCount: users.length,
-        itemBuilder: (context, index) {
-          final user = users[index];
-
-          return Card(
-            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: ListTile(
-              leading: const Icon(Icons.person, color: Colors.deepOrange),
-              title: Text(
-                user.name,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              subtitle: Text('${user.education}\n${user.hobby}'),
-              isThreeLine: true,
-              trailing: const Icon(Icons.arrow_forward_ios),
-              onTap: () {
-                context.read<ResumeViewModel>().setUser(user);
-                context.go('/about'); // 👈 перехід на сторінку з деталями
+      body: users.isEmpty
+          ? const Center(child: Text('Немає резюме'))
+          : ListView.builder(
+              itemCount: users.length,
+              itemBuilder: (context, index) {
+                final user = users[index];
+                return ListTile(
+                  leading: const Icon(Icons.person),
+                  title: Text(user.name),
+                  subtitle: Text(user.education),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.copy),
+                    onPressed: () {
+                      context.read<UserListViewModel>().duplicateUser(user);
+                    },
+                  ),
+                  onTap: () {
+                    context.read<ResumeViewModel>().setUser(user);
+                    context.go('/about');
+                  },
+                );
               },
             ),
-          );
-        },
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => context.go('/add'),
+        child: const Icon(Icons.add),
       ),
     );
   }
